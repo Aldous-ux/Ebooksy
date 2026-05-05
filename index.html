@@ -1,0 +1,1478 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FutureBooks - Free Digital Library</title>
+    <meta name="description" content="Access thousands of free ebooks instantly. From classic literature to modern guides, expand your knowledge with our curated digital library.">
+    <meta name="keywords" content="free ebooks, digital library, books, reading, literature, guides, education">
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#7c3aed',
+                        secondary: '#06b6d4',
+                        accent: '#8b5cf6',
+                        muted: '#f1f5f9',
+                        'dark-bg': '#0f172a',
+                        'dark-card': '#1e293b',
+                        'dark-border': '#334155',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    }
+                }
+            },
+            darkMode: 'class'
+        }
+    </script>
+    
+    <style>
+        @keyframes glow {
+            0%, 100% { box-shadow: 0 0 5px #8b5cf6, 0 0 10px #8b5cf6, 0 0 15px #8b5cf6; }
+            50% { box-shadow: 0 0 10px #8b5cf6, 0 0 20px #8b5cf6, 0 0 30px #8b5cf6; }
+        }
+
+        @keyframes pulse-animation {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        html.dark {
+            background-color: #0f172a;
+            color: #f1f5f9;
+        }
+        
+        body.dark {
+            background-color: #0f172a;
+            color: #f1f5f9;
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, #7c3aed 0%, #06b6d4 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .page-section {
+            display: none;
+        }
+        
+        .page-section.active {
+            display: block;
+        }
+
+        .dark-mode-toggle {
+            position: relative;
+            width: 60px;
+            height: 30px;
+            background: #e5e7eb;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .dark-mode-toggle.active {
+            background: #7c3aed;
+        }
+
+        .dark-mode-toggle::before {
+            content: '';
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 24px;
+            height: 24px;
+            background: white;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .dark-mode-toggle.active::before {
+            transform: translateX(30px);
+        }
+
+        .library-card {
+            position: relative;
+            background: linear-gradient(135deg, #7c3aed 0%, #06b6d4 100%);
+            border-radius: 12px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            aspect-ratio: 2/3;
+            flex-shrink: 0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            width: 140px;
+            height: 210px;
+        }
+
+        .library-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .dark .library-card {
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+        }
+
+        .library-card:hover {
+            transform: translateY(-8px) scale(1.05);
+            box-shadow: 0 8px 24px rgba(124, 58, 237, 0.3);
+        }
+
+        .dark .library-card:hover {
+            box-shadow: 0 8px 28px rgba(124, 58, 237, 0.4);
+        }
+
+        .library-card-content {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 12px;
+            background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.8) 100%);
+            color: white;
+        }
+
+        .library-card h3 {
+            font-size: 13px;
+            font-weight: 600;
+            margin: 0;
+            line-height: 1.3;
+        }
+
+        .library-card p {
+            font-size: 11px;
+            margin: 4px 0 0 0;
+            opacity: 0.9;
+        }
+
+        .scroll-container {
+            display: flex;
+            gap: 12px;
+            overflow-x: auto;
+            scroll-behavior: smooth;
+            padding: 8px 0;
+            scrollbar-width: thin;
+            scrollbar-color: #7c3aed #f1f5f9;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .scroll-container::-webkit-scrollbar {
+            height: 6px;
+        }
+
+        .scroll-container::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 10px;
+        }
+
+        .dark .scroll-container {
+            scrollbar-color: #7c3aed #334155;
+        }
+
+        .dark .scroll-container::-webkit-scrollbar-track {
+            background: #1e293b;
+        }
+
+        .scroll-container::-webkit-scrollbar-thumb {
+            background: #7c3aed;
+            border-radius: 10px;
+        }
+
+        .category-filter {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 20px;
+            background: #f1f5f9;
+            color: #334155;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid transparent;
+            font-size: 14px;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        .dark .category-filter {
+            background: #1e293b;
+            color: #cbd5e1;
+        }
+
+        .category-filter.active {
+            background: #7c3aed;
+            color: white;
+        }
+
+        .category-filter:hover {
+            background: #7c3aed;
+            color: white;
+        }
+
+        .dark .bg-white {
+            background-color: #1e293b;
+            color: #f1f5f9;
+        }
+
+        .dark .text-gray-900 {
+            color: #f1f5f9;
+        }
+
+        .dark .text-gray-600 {
+            color: #cbd5e1;
+        }
+
+        .dark .text-gray-500 {
+            color: #94a3b8;
+        }
+
+        .dark .bg-gray-100 {
+            background: #334155;
+        }
+
+        .search-input {
+            position: relative;
+            width: 100%;
+        }
+
+        .search-input input {
+            width: 100%;
+            padding: 10px 16px 10px 40px;
+            border-radius: 24px;
+            border: 1px solid #e5e7eb;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .dark .search-input input {
+            background: #1e293b;
+            border-color: #334155;
+            color: #f1f5f9;
+        }
+
+        .search-input input:focus {
+            outline: none;
+            border-color: #7c3aed;
+            box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.1);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #9ca3af;
+            pointer-events: none;
+            font-size: 16px;
+        }
+
+        .search-results {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            max-height: 400px;
+            overflow-y: auto;
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-top: none;
+            border-radius: 0 0 24px 24px;
+            margin-top: -1px;
+            z-index: 50;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .dark .search-results {
+            background: #1e293b;
+            border-color: #334155;
+        }
+
+        .search-result-item {
+            padding: 12px 16px;
+            border-bottom: 1px solid #f3f4f6;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .dark .search-result-item {
+            border-bottom-color: #334155;
+        }
+
+        .search-result-item:hover {
+            background: #f9fafb;
+        }
+
+        .dark .search-result-item:hover {
+            background: #334155;
+        }
+
+        .search-result-title {
+            font-weight: 600;
+            color: #111827;
+            margin-bottom: 4px;
+            font-size: 14px;
+        }
+
+        .dark .search-result-title {
+            color: #f1f5f9;
+        }
+
+        .search-result-author {
+            font-size: 12px;
+            color: #6b7280;
+        }
+
+        .dark .search-result-author {
+            color: #9ca3af;
+        }
+
+        .rating {
+            color: #fbbf24;
+            font-size: 14px;
+        }
+
+        .comment-card {
+            background: #f9fafb;
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+        }
+
+        .dark .comment-card {
+            background: #334155;
+        }
+
+        .comment-author {
+            font-weight: 600;
+            color: #111827;
+            margin-bottom: 4px;
+        }
+
+        .dark .comment-author {
+            color: #f1f5f9;
+        }
+
+        .comment-date {
+            font-size: 12px;
+            color: #6b7280;
+        }
+
+        .dark .comment-date {
+            color: #9ca3af;
+        }
+
+        .comment-text {
+            color: #4b5563;
+            margin-top: 8px;
+            line-height: 1.6;
+            font-size: 14px;
+        }
+
+        .dark .comment-text {
+            color: #cbd5e1;
+        }
+
+        .loading-skeleton {
+            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+            background-size: 200% 100%;
+            animation: loading 1.5s infinite;
+            border-radius: 12px;
+        }
+
+        .dark .loading-skeleton {
+            background: linear-gradient(90deg, #334155 25%, #475569 50%, #334155 75%);
+            background-size: 200% 100%;
+            animation: loading 1.5s infinite;
+        }
+
+        @keyframes loading {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        .article-card {
+            background: white;
+            dark:background: #1e293b;
+            border-radius: 12px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .dark .article-card {
+            background: #1e293b;
+        }
+
+        .article-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(124, 58, 237, 0.2);
+        }
+
+        .article-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            background: linear-gradient(135deg, #7c3aed 0%, #06b6d4 100%);
+        }
+
+        .article-content {
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+
+        .article-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #111827;
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+
+        .dark .article-title {
+            color: #f1f5f9;
+        }
+
+        .article-meta {
+            font-size: 12px;
+            color: #6b7280;
+            margin-bottom: 12px;
+        }
+
+        .dark .article-meta {
+            color: #9ca3af;
+        }
+
+        .article-description {
+            font-size: 14px;
+            color: #4b5563;
+            line-height: 1.6;
+            flex-grow: 1;
+            margin-bottom: 12px;
+        }
+
+        .dark .article-description {
+            color: #cbd5e1;
+        }
+
+        .article-read-btn {
+            background: #7c3aed;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: none;
+            align-self: flex-start;
+        }
+
+        .article-read-btn:hover {
+            background: #6d28d9;
+        }
+
+        .review-card {
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+            margin-bottom: 16px;
+            border-left: 4px solid #7c3aed;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .dark .review-card {
+            background: #1e293b;
+            border-left-color: #8b5cf6;
+        }
+
+        .review-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 12px;
+        }
+
+        .review-author {
+            font-weight: 600;
+            color: #111827;
+            font-size: 16px;
+        }
+
+        .dark .review-author {
+            color: #f1f5f9;
+        }
+
+        .review-rating {
+            color: #fbbf24;
+            font-size: 16px;
+        }
+
+        .review-date {
+            font-size: 12px;
+            color: #6b7280;
+        }
+
+        .dark .review-date {
+            color: #9ca3af;
+        }
+
+        .review-book {
+            font-size: 14px;
+            color: #7c3aed;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+
+        .review-text {
+            color: #4b5563;
+            line-height: 1.6;
+            font-size: 14px;
+        }
+
+        .dark .review-text {
+            color: #cbd5e1;
+        }
+
+        @media (max-width: 640px) {
+            .library-card {
+                width: 120px;
+                height: 180px;
+            }
+
+            .library-card h3 {
+                font-size: 11px;
+            }
+
+            .library-card p {
+                font-size: 10px;
+            }
+
+            .search-input input {
+                padding: 8px 12px 8px 36px;
+                font-size: 13px;
+            }
+
+            .search-icon {
+                left: 10px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-slate-50 to-blue-50 transition-colors duration-300">
+    <!-- Navigation -->
+    <nav id="navbar" class="fixed top-0 w-full z-50 transition-all duration-300 bg-white dark:bg-dark-card backdrop-blur-md border-b border-gray-200 dark:border-dark-border">
+        <div class="w-full px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center flex-shrink-0">
+                    <h1 class="text-xl sm:text-2xl font-serif font-bold gradient-text cursor-pointer" onclick="navigateTo('home')">FutureBooks</h1>
+                </div>
+                
+                <div class="hidden md:flex flex-1 max-w-md mx-6 lg:mx-8">
+                    <div class="search-input w-full">
+                        <span class="search-icon">🔍</span>
+                        <input type="text" id="searchInput" placeholder="Search by title, author..." oninput="handleSearch(event)">
+                        <div id="searchResultsDropdown" class="search-results hidden"></div>
+                    </div>
+                </div>
+                
+                <div class="hidden md:flex items-center">
+                    <div class="flex items-baseline space-x-4 lg:space-x-8">
+                        <a href="#" onclick="navigateTo('home')" class="text-gray-900 dark:text-gray-100 hover:text-primary px-2 py-2 text-sm font-medium transition-colors">Home</a>
+                        <a href="#" onclick="navigateTo('browse')" class="text-gray-600 dark:text-gray-400 hover:text-primary px-2 py-2 text-sm font-medium transition-colors">Browse</a>
+                        <a href="#" onclick="navigateTo('articles')" class="text-gray-600 dark:text-gray-400 hover:text-primary px-2 py-2 text-sm font-medium transition-colors">Articles</a>
+                        <a href="#" onclick="navigateTo('reviews')" class="text-gray-600 dark:text-gray-400 hover:text-primary px-2 py-2 text-sm font-medium transition-colors">Reviews</a>
+                        <a href="#" onclick="navigateTo('about')" class="text-gray-600 dark:text-gray-400 hover:text-primary px-2 py-2 text-sm font-medium transition-colors">About</a>
+                        <a href="#" onclick="navigateTo('contact')" class="text-gray-600 dark:text-gray-400 hover:text-primary px-2 py-2 text-sm font-medium transition-colors">Contact</a>
+                        <div class="flex items-center ml-2 lg:ml-4">
+                            <span class="text-sm text-gray-600 dark:text-gray-400 mr-2">🌙</span>
+                            <div class="dark-mode-toggle" onclick="toggleDarkMode()"></div>
+                            <span class="text-sm text-gray-600 dark:text-gray-400 ml-2">☀️</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="md:hidden flex items-center space-x-2">
+                    <div class="dark-mode-toggle text-sm" onclick="toggleDarkMode()"></div>
+                    <button id="mobile-menu-button" class="text-gray-600 dark:text-gray-400 hover:text-primary p-2">
+                        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <div id="mobile-menu" class="md:hidden hidden bg-white dark:bg-dark-card backdrop-blur-md border-t border-gray-200 dark:border-dark-border">
+            <div class="px-4 py-4">
+                <div class="search-input mb-4">
+                    <span class="search-icon">🔍</span>
+                    <input type="text" id="mobileSearchInput" placeholder="Search..." oninput="handleSearch(event)">
+                </div>
+            </div>
+            <div class="px-2 pt-2 pb-3 space-y-1">
+                <a href="#" onclick="navigateTo('home')" class="text-gray-900 dark:text-gray-100 block px-3 py-2 text-base font-medium">Home</a>
+                <a href="#" onclick="navigateTo('browse')" class="text-gray-600 dark:text-gray-400 hover:text-primary block px-3 py-2 text-base font-medium">Browse</a>
+                <a href="#" onclick="navigateTo('articles')" class="text-gray-600 dark:text-gray-400 hover:text-primary block px-3 py-2 text-base font-medium">Articles</a>
+                <a href="#" onclick="navigateTo('reviews')" class="text-gray-600 dark:text-gray-400 hover:text-primary block px-3 py-2 text-base font-medium">Reviews</a>
+                <a href="#" onclick="navigateTo('about')" class="text-gray-600 dark:text-gray-400 hover:text-primary block px-3 py-2 text-base font-medium">About</a>
+                <a href="#" onclick="navigateTo('contact')" class="text-gray-600 dark:text-gray-400 hover:text-primary block px-3 py-2 text-base font-medium">Contact</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- HOME PAGE -->
+    <div id="home-page" class="page-section active">
+        <section class="pt-24 pb-12 px-4 sm:px-6 lg:px-8">
+            <div class="max-w-7xl mx-auto">
+                <div class="text-center">
+                    <h1 class="text-3xl sm:text-5xl md:text-6xl font-serif font-bold text-gray-900 dark:text-white mb-4 sm:mb-6">
+                        Discover Your Next
+                        <span class="gradient-text block">Digital Adventure</span>
+                    </h1>
+                    <p class="text-base sm:text-lg md:text-xl text-gray-600 dark:text-gray-300 mb-6 sm:mb-8 max-w-3xl mx-auto leading-relaxed">
+                        Access thousands of free ebooks instantly from Open Library. Expand your knowledge with our curated digital library.
+                    </p>
+                    <div class="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center">
+                        <button onclick="navigateTo('browse')" class="bg-primary hover:bg-purple-700 text-white px-6 sm:px-8 py-3 sm:py-4 rounded-lg text-base sm:text-lg font-semibold transition-all duration-300 transform hover:scale-105">
+                            Explore Library
+                        </button>
+                        <button onclick="navigateTo('about')" class="border-2 border-primary text-primary dark:text-primary hover:bg-primary hover:text-white px-6 sm:px-8 py-3 sm:py-4 rounded-lg text-base sm:text-lg font-semibold transition-all duration-300">
+                            Learn More
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="py-12 sm:py-16 px-4 sm:px-6 lg:px-8 bg-white dark:bg-dark-bg">
+            <div class="max-w-7xl mx-auto">
+                <div class="mb-8 sm:mb-12">
+                    <h2 class="text-2xl sm:text-3xl md:text-4xl font-serif font-bold text-gray-900 dark:text-white mb-2">Featured Collections</h2>
+                    <p class="text-base sm:text-lg text-gray-600 dark:text-gray-400">Popular books from Open Library</p>
+                </div>
+                
+                <div id="featuredBooksContainer" class="scroll-container px-0">
+                    <div class="library-card loading-skeleton"></div>
+                    <div class="library-card loading-skeleton"></div>
+                    <div class="library-card loading-skeleton"></div>
+                    <div class="library-card loading-skeleton"></div>
+                    <div class="library-card loading-skeleton"></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="py-12 sm:py-16 px-4 sm:px-6 lg:px-8 bg-gradient-to-r from-primary to-purple-700">
+            <div class="max-w-7xl mx-auto">
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-6 sm:gap-8 text-center text-white">
+                    <div>
+                        <div class="text-3xl sm:text-4xl font-bold mb-2">50K+</div>
+                        <div class="text-sm sm:text-lg opacity-90">Free Ebooks</div>
+                    </div>
+                    <div>
+                        <div class="text-3xl sm:text-4xl font-bold mb-2">100+</div>
+                        <div class="text-sm sm:text-lg opacity-90">Categories</div>
+                    </div>
+                    <div>
+                        <div class="text-3xl sm:text-4xl font-bold mb-2">10M+</div>
+                        <div class="text-sm sm:text-lg opacity-90">Readers</div>
+                    </div>
+                    <div>
+                        <div class="text-3xl sm:text-4xl font-bold mb-2">24/7</div>
+                        <div class="text-sm sm:text-lg opacity-90">Access</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- BROWSE PAGE -->
+    <div id="browse-page" class="page-section dark:bg-dark-bg">
+        <section class="pt-24 pb-6 sm:pb-8 px-4 sm:px-6 lg:px-8 dark:bg-dark-bg">
+            <div class="max-w-7xl mx-auto">
+                <h1 class="text-2xl sm:text-4xl md:text-5xl font-serif font-bold text-gray-900 dark:text-white mb-3 sm:mb-4">Browse Our Library</h1>
+                <p class="text-sm sm:text-lg md:text-xl text-gray-600 dark:text-gray-400 mb-6 sm:mb-8">Discover thousands of free ebooks powered by Open Library.</p>
+                
+                <div class="search-input mb-6 sm:mb-8 max-w-2xl">
+                    <span class="search-icon">🔍</span>
+                    <input type="text" id="browseSearchInput" placeholder="Search books by title, author..." oninput="handleSearch(event)">
+                    <div id="browseSearchResultsDropdown" class="search-results hidden"></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="pb-6 sm:pb-8 px-4 sm:px-6 lg:px-8 dark:bg-dark-bg">
+            <div class="max-w-7xl mx-auto">
+                <h3 class="text-base sm:text-lg font-semibold text-gray-900 dark:text-white mb-4">Popular Categories</h3>
+                <div class="flex flex-wrap gap-2 sm:gap-3">
+                    <button class="category-filter active" onclick="loadCategorySearch('fantasy')">Fantasy</button>
+                    <button class="category-filter" onclick="loadCategorySearch('science fiction')">Science Fiction</button>
+                    <button class="category-filter" onclick="loadCategorySearch('romance')">Romance</button>
+                    <button class="category-filter" onclick="loadCategorySearch('mystery')">Mystery</button>
+                    <button class="category-filter" onclick="loadCategorySearch('biography')">Biography</button>
+                    <button class="category-filter" onclick="loadCategorySearch('history')">History</button>
+                </div>
+            </div>
+        </section>
+
+        <section class="pb-12 sm:pb-16 px-4 sm:px-6 lg:px-8 dark:bg-dark-bg">
+            <div class="max-w-7xl mx-auto space-y-8 sm:space-y-12">
+                <!-- Fantasy Books -->
+                <div>
+                    <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 sm:gap-4 mb-4">
+                        <h3 class="text-xl sm:text-2xl font-serif font-bold text-gray-900 dark:text-white">Fantasy</h3>
+                        <a href="#" onclick="loadCategorySearch('fantasy')" class="text-primary hover:text-purple-700 font-semibold text-sm inline-block">See All →</a>
+                    </div>
+                    <div id="fantasyBooks" class="scroll-container">
+                        <div class="library-card loading-skeleton"></div>
+                        <div class="library-card loading-skeleton"></div>
+                        <div class="library-card loading-skeleton"></div>
+                        <div class="library-card loading-skeleton"></div>
+                    </div>
+                </div>
+
+                <!-- Science Fiction Books -->
+                <div>
+                    <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 sm:gap-4 mb-4">
+                        <h3 class="text-xl sm:text-2xl font-serif font-bold text-gray-900 dark:text-white">Science Fiction</h3>
+                        <a href="#" onclick="loadCategorySearch('science fiction')" class="text-primary hover:text-purple-700 font-semibold text-sm inline-block">See All →</a>
+                    </div>
+                    <div id="scifiBooks" class="scroll-container">
+                        <div class="library-card loading-skeleton"></div>
+                        <div class="library-card loading-skeleton"></div>
+                        <div class="library-card loading-skeleton"></div>
+                        <div class="library-card loading-skeleton"></div>
+                    </div>
+                </div>
+
+                <!-- Mystery Books -->
+                <div>
+                    <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 sm:gap-4 mb-4">
+                        <h3 class="text-xl sm:text-2xl font-serif font-bold text-gray-900 dark:text-white">Mystery</h3>
+                        <a href="#" onclick="loadCategorySearch('mystery')" class="text-primary hover:text-purple-700 font-semibold text-sm inline-block">See All →</a>
+                    </div>
+                    <div id="mysteryBooks" class="scroll-container">
+                        <div class="library-card loading-skeleton"></div>
+                        <div class="library-card loading-skeleton"></div>
+                        <div class="library-card loading-skeleton"></div>
+                        <div class="library-card loading-skeleton"></div>
+                    </div>
+                </div>
+
+                <!-- Biography Books -->
+                <div>
+                    <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 sm:gap-4 mb-4">
+                        <h3 class="text-xl sm:text-2xl font-serif font-bold text-gray-900 dark:text-white">Biography</h3>
+                        <a href="#" onclick="loadCategorySearch('biography')" class="text-primary hover:text-purple-700 font-semibold text-sm inline-block">See All →</a>
+                    </div>
+                    <div id="biographyBooks" class="scroll-container">
+                        <div class="library-card loading-skeleton"></div>
+                        <div class="library-card loading-skeleton"></div>
+                        <div class="library-card loading-skeleton"></div>
+                        <div class="library-card loading-skeleton"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- ARTICLES PAGE -->
+    <div id="articles-page" class="page-section dark:bg-dark-bg">
+        <section class="pt-24 pb-12 sm:pb-16 px-4 sm:px-6 lg:px-8 dark:bg-dark-bg">
+            <div class="max-w-7xl mx-auto">
+                <h1 class="text-3xl sm:text-4xl md:text-5xl font-serif font-bold text-gray-900 dark:text-white mb-4">Articles &amp; Resources</h1>
+                <p class="text-sm sm:text-lg text-gray-600 dark:text-gray-400 mb-12">Read helpful guides, book recommendations, and reading tips from our community.</p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+                    <!-- Article Card 1 -->
+                    <div class="article-card">
+                        <div class="article-image" style="background: linear-gradient(135deg, #7c3aed 0%, #06b6d4 100%);"></div>
+                        <div class="article-content">
+                            <h3 class="article-title">Getting Started with Fantasy Novels</h3>
+                            <p class="article-meta">By Sarah Chen • 5 min read</p>
+                            <p class="article-description">Discover the best gateway fantasy books for beginners. Learn what makes a fantasy novel compelling and find your first adventure today.</p>
+                            <button class="article-read-btn" onclick="alert('Article expanded!')">Read More</button>
+                        </div>
+                    </div>
+
+                    <!-- Article Card 2 -->
+                    <div class="article-card">
+                        <div class="article-image" style="background: linear-gradient(135deg, #8b5cf6 0%, #ec4899 100%);"></div>
+                        <div class="article-content">
+                            <h3 class="article-title">Classic Literature for Modern Readers</h3>
+                            <p class="article-meta">By James Wilson • 7 min read</p>
+                            <p class="article-description">Explore timeless classics that remain relevant today. Find out why these books have stood the test of time and why you should read them.</p>
+                            <button class="article-read-btn" onclick="alert('Article expanded!')">Read More</button>
+                        </div>
+                    </div>
+
+                    <!-- Article Card 3 -->
+                    <div class="article-card">
+                        <div class="article-image" style="background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%);"></div>
+                        <div class="article-content">
+                            <h3 class="article-title">Building a Reading Habit</h3>
+                            <p class="article-meta">By Emma Rodriguez • 6 min read</p>
+                            <p class="article-description">Tips and tricks to establish a consistent reading routine. Learn how to set goals, find time to read, and stay motivated on your reading journey.</p>
+                            <button class="article-read-btn" onclick="alert('Article expanded!')">Read More</button>
+                        </div>
+                    </div>
+
+                    <!-- Article Card 4 -->
+                    <div class="article-card">
+                        <div class="article-image" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);"></div>
+                        <div class="article-content">
+                            <h3 class="article-title">Mystery Novels: Plot Twists &amp; Surprises</h3>
+                            <p class="article-meta">By Michael Zhang • 8 min read</p>
+                            <p class="article-description">Uncover what makes mystery novels so engaging. Discover techniques authors use to keep readers guessing until the final page.</p>
+                            <button class="article-read-btn" onclick="alert('Article expanded!')">Read More</button>
+                        </div>
+                    </div>
+
+                    <!-- Article Card 5 -->
+                    <div class="article-card">
+                        <div class="article-image" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);"></div>
+                        <div class="article-content">
+                            <h3 class="article-title">Sci-Fi Worlds That Changed Everything</h3>
+                            <p class="article-meta">By Lisa Anderson • 6 min read</p>
+                            <p class="article-description">Explore groundbreaking science fiction novels that predicted the future. Learn about visionary authors and their impact on the genre.</p>
+                            <button class="article-read-btn" onclick="alert('Article expanded!')">Read More</button>
+                        </div>
+                    </div>
+
+                    <!-- Article Card 6 -->
+                    <div class="article-card">
+                        <div class="article-image" style="background: linear-gradient(135deg, #a855f7 0%, #7e22ce 100%);"></div>
+                        <div class="article-content">
+                            <h3 class="article-title">Non-Fiction That Reads Like Fiction</h3>
+                            <p class="article-meta">By David Thompson • 5 min read</p>
+                            <p class="article-description">Discover gripping non-fiction books that are just as engaging as novels. Biography, history, and true stories you can&apos;t put down.</p>
+                            <button class="article-read-btn" onclick="alert('Article expanded!')">Read More</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- REVIEWS PAGE -->
+    <div id="reviews-page" class="page-section dark:bg-dark-bg">
+        <section class="pt-24 pb-12 sm:pb-16 px-4 sm:px-6 lg:px-8 dark:bg-dark-bg">
+            <div class="max-w-7xl mx-auto">
+                <h1 class="text-3xl sm:text-4xl md:text-5xl font-serif font-bold text-gray-900 dark:text-white mb-4">Community Reviews</h1>
+                <p class="text-sm sm:text-lg text-gray-600 dark:text-gray-400 mb-12">See what readers are saying about their favorite books.</p>
+
+                <div class="max-w-3xl mx-auto space-y-6">
+                    <!-- Review Card 1 -->
+                    <div class="review-card">
+                        <div class="review-header">
+                            <div>
+                                <div class="review-author">Jennifer Martinez</div>
+                                <div class="review-rating">★★★★★</div>
+                            </div>
+                            <div class="review-date">2 days ago</div>
+                        </div>
+                        <div class="review-book">📖 Pride and Prejudice</div>
+                        <div class="review-text">An absolute masterpiece! Jane Austen&apos;s wit and social commentary remain timeless. The chemistry between Elizabeth and Darcy is unmatched. Highly recommended for anyone who loves romance and clever writing.</div>
+                    </div>
+
+                    <!-- Review Card 2 -->
+                    <div class="review-card">
+                        <div class="review-header">
+                            <div>
+                                <div class="review-author">Thomas Anderson</div>
+                                <div class="review-rating">★★★★☆</div>
+                            </div>
+                            <div class="review-date">5 days ago</div>
+                        </div>
+                        <div class="review-book">📖 1984</div>
+                        <div class="review-text">A chilling and thought-provoking novel that feels relevant even today. Orwell&apos;s vision of a dystopian future is frighteningly plausible. Some sections are dense, but the message is powerful and unforgettable.</div>
+                    </div>
+
+                    <!-- Review Card 3 -->
+                    <div class="review-card">
+                        <div class="review-header">
+                            <div>
+                                <div class="review-author">Sofia Patel</div>
+                                <div class="review-rating">★★★★★</div>
+                            </div>
+                            <div class="review-date">1 week ago</div>
+                        </div>
+                        <div class="review-book">📖 The Great Gatsby</div>
+                        <div class="review-text">F. Scott Fitzgerald captures the essence of the Jazz Age perfectly. The prose is beautiful, the characters are complex, and the ending is devastating. A true American classic that deserves its place in literature.</div>
+                    </div>
+
+                    <!-- Review Card 4 -->
+                    <div class="review-card">
+                        <div class="review-header">
+                            <div>
+                                <div class="review-author">Marcus Johnson</div>
+                                <div class="review-rating">★★★★☆</div>
+                            </div>
+                            <div class="review-date">10 days ago</div>
+                        </div>
+                        <div class="review-book">📖 Dune</div>
+                        <div class="review-text">An epic sci-fi adventure with a rich world and complex political intrigue. Frank Herbert creates an immersive universe with its own ecology and culture. Definitely worth the read for sci-fi enthusiasts.</div>
+                    </div>
+
+                    <!-- Review Card 5 -->
+                    <div class="review-card">
+                        <div class="review-header">
+                            <div>
+                                <div class="review-author">Rachel Green</div>
+                                <div class="review-rating">★★★★★</div>
+                            </div>
+                            <div class="review-date">2 weeks ago</div>
+                        </div>
+                        <div class="review-book">📖 To Kill a Mockingbird</div>
+                        <div class="review-text">Harper Lee&apos;s masterpiece tackles racism and injustice with grace and wisdom. Scout&apos;s journey of understanding is beautifully told. This book is essential reading for everyone and remains deeply relevant.</div>
+                    </div>
+
+                    <!-- Review Card 6 -->
+                    <div class="review-card">
+                        <div class="review-header">
+                            <div>
+                                <div class="review-author">Kevin Chen</div>
+                                <div class="review-rating">★★★★☆</div>
+                            </div>
+                            <div class="review-date">3 weeks ago</div>
+                        </div>
+                        <div class="review-book">📖 The Catcher in the Rye</div>
+                        <div class="review-text">Holden Caulfield is one of literature&apos;s most memorable characters. Salinger captures teenage angst and disillusionment perfectly. While some find the repetitive language annoying, it adds to the authentic voice of the narrator.</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- SEARCH RESULTS PAGE -->
+    <div id="search-results-page" class="page-section dark:bg-dark-bg">
+        <section class="pt-24 pb-12 sm:pb-16 px-4 sm:px-6 lg:px-8 dark:bg-dark-bg">
+            <div class="max-w-7xl mx-auto">
+                <button onclick="goBack()" class="text-primary hover:text-purple-700 font-semibold mb-6 flex items-center text-sm md:text-base transition-colors">
+                    ← Back
+                </button>
+                <h1 id="searchResultsTitle" class="text-2xl sm:text-3xl md:text-4xl font-serif font-bold text-gray-900 dark:text-white mb-8">Search Results</h1>
+                
+                <div id="searchResultsGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+                    <!-- Search results will be populated here -->
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- BOOK DETAIL PAGE -->
+    <div id="book-detail-page" class="page-section dark:bg-dark-bg">
+        <section class="pt-20 pb-12 sm:pb-16 px-4 sm:px-6 lg:px-8 dark:bg-dark-bg min-h-screen">
+            <div class="max-w-5xl mx-auto">
+                <button onclick="goBack()" class="text-primary hover:text-purple-700 font-semibold mb-6 flex items-center text-sm md:text-base transition-colors">
+                    ← Back
+                </button>
+                
+                <div class="grid grid-cols-1 sm:grid-cols-5 gap-6 md:gap-8 mb-12">
+                    <!-- Book Cover -->
+                    <div class="sm:col-span-2">
+                        <img id="bookDetailCover" src="" alt="Book Cover" class="w-full max-w-xs mx-auto sm:mx-0 rounded-lg shadow-lg mb-6" style="aspect-ratio: 2/3; object-fit: cover;">
+                        <div class="space-y-3">
+                            <a id="readOnlineLink" href="" target="_blank" class="block w-full bg-primary hover:bg-purple-700 text-white py-2 md:py-3 rounded-lg font-semibold transition-all text-sm md:text-base text-center">
+                                Read Online
+                            </a>
+                            <button onclick="addToLibrary()" class="w-full border-2 border-primary text-primary hover:bg-primary hover:text-white py-2 md:py-3 rounded-lg font-semibold transition-all text-sm md:text-base">
+                                Add to Library
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Book Info -->
+                    <div class="sm:col-span-3">
+                        <h1 id="bookDetailTitle" class="text-2xl md:text-4xl font-serif font-bold text-gray-900 dark:text-white mb-2">Book Title</h1>
+                        <p id="bookDetailAuthor" class="text-lg md:text-xl text-gray-600 dark:text-gray-400 mb-4">By Author</p>
+                        
+                        <div class="space-y-6">
+                            <div>
+                                <h3 class="text-base md:text-lg font-semibold text-gray-900 dark:text-white mb-2">About This Book</h3>
+                                <p id="bookDetailDescription" class="text-sm md:text-base text-gray-600 dark:text-gray-400 leading-relaxed">Book description goes here.</p>
+                            </div>
+
+                            <div>
+                                <h3 class="text-base md:text-lg font-semibold text-gray-900 dark:text-white mb-3">Book Details</h3>
+                                <div class="grid grid-cols-2 gap-4 text-sm">
+                                    <div>
+                                        <p class="text-gray-600 dark:text-gray-400 text-xs md:text-sm">Published</p>
+                                        <p id="bookDetailPublished" class="font-semibold text-gray-900 dark:text-white">—</p>
+                                    </div>
+                                    <div>
+                                        <p class="text-gray-600 dark:text-gray-400 text-xs md:text-sm">ISBN</p>
+                                        <p id="bookDetailISBN" class="font-semibold text-gray-900 dark:text-white text-xs">—</p>
+                                    </div>
+                                    <div>
+                                        <p class="text-gray-600 dark:text-gray-400 text-xs md:text-sm">Language</p>
+                                        <p id="bookDetailLanguage" class="font-semibold text-gray-900 dark:text-white">English</p>
+                                    </div>
+                                    <div>
+                                        <p class="text-gray-600 dark:text-gray-400 text-xs md:text-sm">Pages</p>
+                                        <p id="bookDetailPages" class="font-semibold text-gray-900 dark:text-white">—</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Comments Section -->
+                <div>
+                    <h2 class="text-xl md:text-2xl font-serif font-bold text-gray-900 dark:text-white mb-6">Reader Comments</h2>
+                    
+                    <div class="bg-white dark:bg-dark-card p-4 md:p-6 rounded-lg mb-8">
+                        <h3 class="text-base md:text-lg font-semibold text-gray-900 dark:text-white mb-4">Share Your Review</h3>
+                        <textarea id="commentText" placeholder="Write your review here..." class="w-full px-4 py-3 bg-gray-100 dark:bg-dark-bg text-gray-900 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-primary mb-4 text-sm md:text-base" rows="4"></textarea>
+                        <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3">
+                            <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+                                <label class="text-sm text-gray-600 dark:text-gray-400">Rating:</label>
+                                <select id="commentRating" class="px-3 py-2 bg-gray-100 dark:bg-dark-bg text-gray-900 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-primary text-sm">
+                                    <option>★★★★★ Excellent</option>
+                                    <option>★★★★☆ Very Good</option>
+                                    <option>★★★☆☆ Good</option>
+                                    <option>★★☆☆☆ Fair</option>
+                                    <option>★☆☆☆☆ Poor</option>
+                                </select>
+                            </div>
+                            <button onclick="postComment()" class="bg-primary hover:bg-purple-700 text-white px-6 py-2 rounded-lg font-semibold transition-all text-sm md:text-base">
+                                Post Review
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="commentsList" class="space-y-4">
+                        <p class="text-gray-600 dark:text-gray-400 text-sm md:text-base">No reviews yet. Be the first to review!</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- ABOUT PAGE -->
+    <div id="about-page" class="page-section dark:bg-dark-bg">
+        <section class="pt-24 pb-12 sm:pb-16 px-4 sm:px-6 lg:px-8 dark:bg-dark-bg">
+            <div class="max-w-7xl mx-auto">
+                <h1 class="text-3xl sm:text-4xl md:text-5xl font-serif font-bold text-gray-900 dark:text-white mb-8">About FutureBooks</h1>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 sm:gap-12 mb-12 sm:mb-16">
+                    <div>
+                        <h2 class="text-xl sm:text-2xl md:text-3xl font-serif font-bold text-gray-900 dark:text-white mb-4 sm:mb-6">Our Mission</h2>
+                        <p class="text-sm sm:text-base md:text-lg text-gray-600 dark:text-gray-400 mb-4">
+                            We believe knowledge should be accessible to everyone. FutureBooks leverages Open Library to provide free access to thousands of books.
+                        </p>
+                        <p class="text-sm sm:text-base md:text-lg text-gray-600 dark:text-gray-400">
+                            Our platform makes it easy to discover, search, and access books from Open Library&apos;s massive collection, ensuring learning is truly democratized.
+                        </p>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+                        <div class="bg-white dark:bg-dark-card p-4 sm:p-6 rounded-lg shadow">
+                            <div class="text-3xl sm:text-4xl font-bold gradient-text mb-2">50K+</div>
+                            <p class="text-gray-600 dark:text-gray-400 text-sm md:text-base">Free Books</p>
+                        </div>
+                        <div class="bg-white dark:bg-dark-card p-4 sm:p-6 rounded-lg shadow">
+                            <div class="text-3xl sm:text-4xl font-bold gradient-text mb-2">10M+</div>
+                            <p class="text-gray-600 dark:text-gray-400 text-sm md:text-base">Happy Readers</p>
+                        </div>
+                        <div class="bg-white dark:bg-dark-card p-4 sm:p-6 rounded-lg shadow col-span-1 sm:col-span-2">
+                            <div class="text-2xl font-bold gradient-text mb-2">📚</div>
+                            <p class="text-gray-600 dark:text-gray-400 text-sm md:text-base">Powered by Open Library</p>
+                        </div>
+                    </div>
+                </div>
+
+                <h2 class="text-2xl sm:text-3xl font-serif font-bold text-gray-900 dark:text-white mb-8">Our Values</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
+                    <div class="bg-white dark:bg-dark-card p-6 sm:p-8 rounded-lg shadow">
+                        <div class="text-4xl mb-4">🌍</div>
+                        <h3 class="text-lg sm:text-xl font-bold text-gray-900 dark:text-white mb-2">Accessibility</h3>
+                        <p class="text-sm sm:text-base text-gray-600 dark:text-gray-400">Knowledge should be accessible to everyone, everywhere, without barriers.</p>
+                    </div>
+                    <div class="bg-white dark:bg-dark-card p-6 sm:p-8 rounded-lg shadow">
+                        <div class="text-4xl mb-4">⭐</div>
+                        <h3 class="text-lg sm:text-xl font-bold text-gray-900 dark:text-white mb-2">Quality</h3>
+                        <p class="text-sm sm:text-base text-gray-600 dark:text-gray-400">Every book in our collection comes from Open Library&apos;s curated database.</p>
+                    </div>
+                    <div class="bg-white dark:bg-dark-card p-6 sm:p-8 rounded-lg shadow">
+                        <div class="text-4xl mb-4">🚀</div>
+                        <h3 class="text-lg sm:text-xl font-bold text-gray-900 dark:text-white mb-2">Innovation</h3>
+                        <p class="text-sm sm:text-base text-gray-600 dark:text-gray-400">We continuously improve our platform with cutting-edge technology.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- CONTACT PAGE -->
+    <div id="contact-page" class="page-section dark:bg-dark-bg">
+        <section class="pt-24 pb-12 sm:pb-16 px-4 sm:px-6 lg:px-8 dark:bg-dark-bg">
+            <div class="max-w-7xl mx-auto">
+                <h1 class="text-3xl sm:text-4xl md:text-5xl font-serif font-bold text-gray-900 dark:text-white mb-8">Get In Touch</h1>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 sm:gap-12 mb-12 sm:mb-16">
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white mb-6">Contact Information</h2>
+                        <div class="space-y-6 sm:space-y-8">
+                            <div>
+                                <h3 class="text-base sm:text-lg font-semibold text-gray-900 dark:text-white mb-2">Email Us</h3>
+                                <p class="text-sm sm:text-base text-gray-600 dark:text-gray-400">hello@futurebooks.com</p>
+                            </div>
+                            <div>
+                                <h3 class="text-base sm:text-lg font-semibold text-gray-900 dark:text-white mb-2">About Open Library</h3>
+                                <p class="text-sm sm:text-base text-gray-600 dark:text-gray-400">FutureBooks is powered by Open Library, a project of the Internet Archive.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white dark:bg-dark-card p-6 sm:p-8 rounded-lg shadow">
+                        <h2 class="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white mb-6">Send us a message</h2>
+                        <form id="contactForm" onsubmit="handleContactSubmit(event)" class="space-y-4">
+                            <input type="text" placeholder="Your Name" class="w-full px-4 py-2 bg-gray-100 dark:bg-dark-bg text-gray-900 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-primary text-sm" required>
+                            <input type="email" placeholder="Email Address" class="w-full px-4 py-2 bg-gray-100 dark:bg-dark-bg text-gray-900 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-primary text-sm" required>
+                            <textarea placeholder="Message" rows="4" class="w-full px-4 py-2 bg-gray-100 dark:bg-dark-bg text-gray-900 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-primary text-sm" required></textarea>
+                            <button type="submit" class="w-full bg-primary hover:bg-purple-700 text-white py-2 rounded-lg font-semibold transition-all">Send Message</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        // ==================== CONSTANTS ====================
+        const OPEN_LIBRARY_API = 'https://openlibrary.org/search.json';
+        const COVERS_API = 'https://covers.openlibrary.org/b';
+        const CACHE_DURATION = 5 * 60 * 1000; // 5 minutes
+
+        // ==================== STATE ====================
+        let currentBook = null;
+        let pageHistory = ['home'];
+        let currentPage = 'home';
+        const comments = [];
+        const apiCache = {};
+
+        // ==================== NAVIGATION ====================
+        function navigateTo(pageName) {
+            event?.preventDefault?.();
+            
+            if (currentPage !== pageName) {
+                pageHistory.push(pageName);
+            }
+            
+            currentPage = pageName;
+            showPage(pageName);
+        }
+
+        function showPage(pageName) {
+            const sections = document.querySelectorAll('.page-section');
+            sections.forEach(section => section.classList.remove('active'));
+            
+            const pageElement = document.getElementById(pageName + '-page');
+            if (pageElement) {
+                pageElement.classList.add('active');
+            }
+            
+            window.scrollTo(0, 0);
+            document.getElementById('mobile-menu').classList.add('hidden');
+            
+            // Clear search inputs
+            document.getElementById('searchInput').value = '';
+            document.getElementById('browseSearchInput').value = '';
+            document.getElementById('mobileSearchInput').value = '';
+            document.getElementById('searchResultsDropdown').classList.add('hidden');
+            document.getElementById('browseSearchResultsDropdown').classList.add('hidden');
+        }
+
+        function goBack() {
+            event?.preventDefault?.();
+            if (pageHistory.length > 1) {
+                pageHistory.pop();
+                const previousPage = pageHistory[pageHistory.length - 1];
+                currentPage = previousPage;
+                showPage(previousPage);
+            }
+        }
+
+        // ==================== DARK MODE ====================
+        function toggleDarkMode() {
+            const html = document.documentElement;
+            const toggle = document.querySelector('.dark-mode-toggle');
+            html.classList.toggle('dark');
+            toggle.classList.toggle('active');
+            localStorage.setItem('darkMode', html.classList.contains('dark'));
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const isDarkMode = localStorage.getItem('darkMode') === 'true';
+            if (isDarkMode) {
+                document.documentElement.classList.add('dark');
+                document.querySelector('.dark-mode-toggle').classList.add('active');
+            }
+            
+            const mobileMenuBtn = document.getElementById('mobile-menu-button');
+            const mobileMenu = document.getElementById('mobile-menu');
+            mobileMenuBtn.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+            });
+
+            // Load featured and category books
+            loadFeaturedBooks();
+            loadCategoryBooks('fantasy', 'fantasyBooks');
+            loadCategoryBooks('science fiction', 'scifiBooks');
+            loadCategoryBooks('mystery', 'mysteryBooks');
+            loadCategoryBooks('biography', 'biographyBooks');
+        });
+
+        // ==================== CACHING ====================
+        function getCachedData(key) {
+            const cached = apiCache[key];
+            if (cached && Date.now() - cached.timestamp < CACHE_DURATION) {
+                return cached.data;
+            }
+            return null;
+        }
+
+        function setCachedData(key, data) {
+            apiCache[key] = {
+                data: data,
+                timestamp: Date.now()
+            };
+        }
+
+        // ==================== API FUNCTIONS ====================
+        async function searchBooks(query) {
+            const cacheKey = `search_${query}`;
+            const cached = getCachedData(cacheKey);
+            if (cached) return cached;
+
+            try {
+                const response = await fetch(`${OPEN_LIBRARY_API}?q=${encodeURIComponent(query)}&limit=15&fields=key,title,author_name,first_publish_year,isbn,cover_i`);
+                const data = await response.json();
+                const results = data.docs || [];
+                setCachedData(cacheKey, results);
+                return results;
+            } catch (error) {
+                console.error('Error searching books:', error);
+                return [];
+            }
+        }
+
+        async function loadFeaturedBooks() {
+            const queries = ['popular', 'classic literature', 'bestseller'];
+            const books = [];
+            
+            for (const query of queries) {
+                const results = await searchBooks(query);
+                books.push(...results.slice(0, 2));
+            }
+
+            const container = document.getElementById('featuredBooksContainer');
+            container.innerHTML = books.slice(0, 5).map(book => createBookCard(book)).join('');
+        }
+
+        async function loadCategoryBooks(category, containerId) {
+            const cacheKey = `category_${category}`;
+            try {
+                const books = await searchBooks(category);
+                const container = document.getElementById(containerId);
+                container.innerHTML = books.slice(0, 8).map(book => createBookCard(book)).join('');
+            } catch (error) {
+                console.error(`Error loading ${category} books:`, error);
+            }
+        }
+
+        function createBookCard(book) {
+            const coverUrl = book.cover_i 
+                ? `https://covers.openlibrary.org/b/id/${book.cover_i}-M.jpg`
+                : `https://covers.openlibrary.org/b/isbn/${book.isbn ? book.isbn[0] : 'invalid'}-M.jpg?default=false`;
+            
+            const author = book.author_name ? book.author_name[0] : 'Unknown Author';
+            const bookKey = book.key || '';
+            
+            return `
+                <div class="library-card cursor-pointer" onclick="openBookDetail('${bookKey}')">
+                    <img src="${coverUrl}" alt="${book.title}" loading="lazy" onerror="this.style.display='none'; this.parentElement.style.background='linear-gradient(135deg, #7c3aed 0%, #06b6d4 100%)'" />
+                    <div class="library-card-content">
+                        <h3>${book.title}</h3>
+                        <p>${author}</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        async function fetchBookDetails(bookKey) {
+            const cacheKey = `book_${bookKey}`;
+            const cached = getCachedData(cacheKey);
+            if (cached) return cached;
+
+            try {
+                const response = await fetch(`https://openlibrary.org${bookKey}.json`);
+                const data = await response.json();
+                setCachedData(cacheKey, data);
+                return data;
+            } catch (error) {
+                console.error('Error fetching book details:', error);
+                return null;
+            }
+        }
+
+        // ==================== SEARCH ====================
+        async function handleSearch(event) {
+            const query = event.target.value.toLowerCase().trim();
+            const isOnBrowsePage = event.target.id === 'browseSearchInput';
+            const dropdown = isOnBrowsePage ? document.getElementById('browseSearchResultsDropdown') : document.getElementById('searchResultsDropdown');
+
+            if (query.length < 2) {
+                dropdown.classList.add('hidden');
+                return;
+            }
+
+            const results = await searchBooks(query);
+
+            if (results.length === 0) {
+                dropdown.innerHTML = '<div class="p-4 text-gray-500 dark:text-gray-400 text-sm">No books found</div>';
+                dropdown.classList.remove('hidden');
+                return;
+            }
+
+            dropdown.innerHTML = results.slice(0, 5).map(book => `
+                <div class="search-result-item" onclick="openBookDetail('${book.key}')">
+                    <div class="search-result-title">${book.title}</div>
+                    <div class="search-result-author">by ${book.author_name ? book.author_name[0] : 'Unknown'}</div>
+                </div>
+            `).join('');
+
+            dropdown.classList.remove('hidden');
+        }
+
+        async function loadCategorySearch(category) {
+            event?.preventDefault?.();
+            
+            pageHistory.push('search-results');
+            currentPage = 'search-results';
+            document.getElementById('searchResultsTitle').textContent = `Books: ${category.charAt(0).toUpperCase() + category.slice(1)}`;
+            
+            const results = await searchBooks(category);
+            const grid = document.getElementById('searchResultsGrid');
+            grid.innerHTML = results.slice(0, 20).map(book => createBookCard(book)).join('');
+            showPage('search-results');
+        }
+
+        // ==================== BOOK DETAIL ====================
+        async function openBookDetail(bookKey) {
+            if (!bookKey) return;
+            
+            const details = await fetchBookDetails(bookKey);
+            if (!details) return;
+
+            currentBook = details;
+            
+            const title = details.title || 'Unknown Title';
+            const author = details.authors ? details.authors[0].name : 'Unknown Author';
+            const description = details.description ? (typeof details.description === 'string' ? details.description : details.description.value) : 'No description available.';
+            const published = details.first_publish_date || 'Unknown';
+            const isbn = details.isbn_13 ? details.isbn_13[0] : (details.isbn_10 ? details.isbn_10[0] : '—');
+            const pages = details.number_of_pages || '—';
+
+            document.getElementById('bookDetailTitle').textContent = title;
+            document.getElementById('bookDetailAuthor').textContent = `by ${author}`;
+            document.getElementById('bookDetailDescription').textContent = description;
+            document.getElementById('bookDetailPublished').textContent = published;
+            document.getElementById('bookDetailISBN').textContent = isbn;
+            document.getElementById('bookDetailPages').textContent = pages;
+
+            const coverUrl = details.covers && details.covers.length > 0
+                ? `https://covers.openlibrary.org/b/id/${details.covers[0]}-M.jpg`
+                : `https://covers.openlibrary.org/b/isbn/${isbn}-M.jpg?default=false`;
+            
+            const coverImg = document.getElementById('bookDetailCover');
+            coverImg.src = coverUrl;
+            coverImg.onerror = () => {
+                coverImg.style.background = 'linear-gradient(135deg, #7c3aed 0%, #06b6d4 100%)';
+                coverImg.style.display = 'none';
+            };
+
+            if (details.key) {
+                document.getElementById('readOnlineLink').href = `https://openlibrary.org${details.key}`;
+            }
+
+            comments.length = 0;
+            document.getElementById('commentsList').innerHTML = '<p class="text-gray-600 dark:text-gray-400 text-sm md:text-base">No reviews yet. Be the first to review!</p>';
+
+            navigateTo('book-detail');
+        }
+
+        function postComment() {
+            const text = document.getElementById('commentText').value;
+            const rating = document.getElementById('commentRating').value;
+            
+            if (text.trim()) {
+                const comment = {
+                    author: 'You',
+                    rating: rating,
+                    text: text,
+                    date: 'Just now'
+                };
+                comments.unshift(comment);
+
+                const commentsList = document.getElementById('commentsList');
+                const newComment = `
+                    <div class="comment-card">
+                        <div class="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-2">
+                            <div>
+                                <div class="comment-author text-sm md:text-base">${comment.author}</div>
+                                <div class="rating text-sm">${comment.rating}</div>
+                            </div>
+                            <div class="comment-date text-xs md:text-sm">${comment.date}</div>
+                        </div>
+                        <div class="comment-text text-sm md:text-base">${comment.text}</div>
+                    </div>
+                `;
+                commentsList.innerHTML = newComment + commentsList.innerHTML;
+                document.getElementById('commentText').value = '';
+                alert('Review posted successfully!');
+            }
+        }
+
+        function addToLibrary() {
+            alert(`"${currentBook.title}" has been added to your library!`);
+        }
+
+        // ==================== UTILITIES ====================
+        function handleContactSubmit(event) {
+            event.preventDefault();
+            alert('Thank you for your message! We will get back to you soon.');
+            document.getElementById('contactForm').reset();
+        }
+
+        window.onclick = function(event) {
+            const dropdown1 = document.getElementById('searchResultsDropdown');
+            const dropdown2 = document.getElementById('browseSearchResultsDropdown');
+            if (event.target.id !== 'searchInput' && event.target.id !== 'browseSearchInput' && event.target.id !== 'mobileSearchInput') {
+                dropdown1.classList.add('hidden');
+                dropdown2.classList.add('hidden');
+            }
+        }
+    </script>
+</body>
+</html>
